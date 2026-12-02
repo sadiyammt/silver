@@ -11,16 +11,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: কোড চেকআউট
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Java সেটআপ
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Android SDK সেটআপ
-        uses: android-actions/setup-android@v3
+      - name: Android SDK লাইসেন্স ও প্যাকেজ ইনস্টল
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Gradle সেটআপ
         uses: gradle/actions/setup-gradle@v3
