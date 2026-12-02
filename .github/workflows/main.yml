@@ -1,0 +1,37 @@
+name: Build APK
+
+# main ব্রাঞ্চে কোড পুশ হলে, অথবা GitHub-এর Actions ট্যাব থেকে ম্যানুয়ালি রান করলে বিল্ড হবে
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: কোড চেকআউট
+        uses: actions/checkout@v4
+
+      - name: Java সেটআপ
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Android SDK সেটআপ
+        uses: android-actions/setup-android@v3
+
+      - name: Gradle সেটআপ
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+
+      - name: Debug APK বিল্ড করা
+        run: gradle assembleDebug
+
+      - name: APK আপলোড (রেজাল্ট হিসেবে ডাউনলোডযোগ্য)
+        uses: actions/upload-artifact@v4
+        with:
+          name: TelegramBackup-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
